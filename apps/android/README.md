@@ -18,9 +18,18 @@ não há lógica duplicada no app.
    npm run build-web
    ```
 
-2. Subir o servidor apontando para o `dist` (configuração `frontend_dist`) na
-   mesma máquina, escutando em `0.0.0.0` para o celular alcançar (ex.:
-   `http://192.168.0.10:7878`).
+2. Subir o servidor apontando para o `dist` e escutando em todas as
+   interfaces (o padrão é `127.0.0.1`, que o celular não alcança):
+
+   ```bash
+   # dentro de server/ (crate bleep)
+   cargo run --release -- \
+     --host 0.0.0.0 --port 7878 \
+     --frontend-dist /caminho/para/blood-ia/client/dist
+   ```
+
+   Depois abra `http://IP-DO-COMPUTADOR:7878` no navegador do celular antes
+   de configurar o APK — se o navegador abrir a interface, o APK também vai.
 
 ## Gerar o APK
 
