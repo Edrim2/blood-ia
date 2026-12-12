@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
-BT="$SDK/build-tools/34.0.0"
+BT="${BUILD_TOOLS_DIR:-$SDK/build-tools/34.0.0}"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 AAPT2="$BT/aapt2"
 ZIPALIGN="$BT/zipalign"
