@@ -21,6 +21,14 @@ target/
 
 # node
 /node_modules/
+/client/node_modules/
+
+# frontend build output
+/client/dist/
+
+# android apk build output
+/apps/android/build/
+/blood-ia.apk
 
 # Index artifacts
 server/index

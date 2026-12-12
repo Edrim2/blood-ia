@@ -22,7 +22,28 @@ import {
 } from '../types/api';
 import { RepoType } from '../types/general';
 
-export const API_BASE_URL = 'http://localhost:7878/api';
+const resolveApiBaseUrl = (): string => {
+  const envUrl = import.meta.env.API_URL as string | undefined;
+  if (envUrl) {
+    return envUrl.endsWith('/api') ? envUrl : `${envUrl.replace(/\/+$/, '')}/api`;
+  }
+  const { protocol, hostname, origin } = window.location;
+  // The desktop app (Tauri) and local development talk to the bundled backend.
+  if (
+    protocol === 'tauri:' ||
+    hostname === 'tauri.localhost' ||
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1'
+  ) {
+    return 'http://localhost:7878/api';
+  }
+  // When the frontend is served by the bloop server itself (e.g. a remote
+  // deployment opened in a phone's browser or WebView), the API is mounted
+  // on the same origin under /api.
+  return `${origin}/api`;
+};
+
+export const API_BASE_URL = resolveApiBaseUrl();
 const http: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
 });
