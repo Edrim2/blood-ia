@@ -3,12 +3,24 @@
 # command line tools (aapt2, javac, d8, zipalign, apksigner).
 set -euo pipefail
 
-SDK="${ANDROID_HOME:-/opt/android-sdk}"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
 BT="$SDK/build-tools/34.0.0"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
-AAPT2="$SDK/aapt2-arm64"
-ZIPALIGN="qemu-x86_64 -L /usr/x86_64-linux-gnu $BT/zipalign"
+AAPT2="$BT/aapt2"
+ZIPALIGN="$BT/zipalign"
 APKSIGNER="$BT/apksigner"
+
+# Android on ARM (e.g. this proot environment): the SDK tools are x86_64
+# binaries, so fall back to the qemu wrapper when they cannot run natively.
+if ! "$AAPT2" version >/dev/null 2>&1; then
+  if [ -x "$SDK/aapt2-arm64" ] && command -v qemu-x86_64 >/dev/null 2>&1; then
+    AAPT2="$SDK/aapt2-arm64"
+    ZIPALIGN="qemu-x86_64 -L /usr/x86_64-linux-gnu $BT/zipalign"
+  else
+    echo "error: cannot run aapt2 ($BT/aapt2) on this machine" >&2
+    exit 1
+  fi
+fi
 
 cd "$(dirname "$0")"
 

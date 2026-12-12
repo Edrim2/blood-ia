@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [oss]
+    paths:
+      - "apps/android/**"
+      - "client/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web frontend
+        run: npm run build-web
+
+      - name: Build APK
+        run: bash apps/android/build.sh
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-ia-apk
+          path: apps/android/build/blood-ia.apk
+          if-no-files-found: error
+          retention-days: 30
